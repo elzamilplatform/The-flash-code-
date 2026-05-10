@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" id="htmlRoot">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>The Flash Coder</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;600;700&family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+<style>
+  :root {
+    --blue:#3b82f6; --purple:#a855f7; --cyan:#06b6d4;
+    --bg:#030712; --bg2:#0f172a; --text:#f1f5f9; --muted:#64748b;
+    --mono:'Share Tech Mono',monospace;
+    --sans:'Rajdhani',sans-serif;
+    --arabic:'Cairo',sans-serif;
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--text);font-family:var(--mono);overflow-x:hidden}
+
+  /* Arabic font override */
+  html[lang="ar"] body { font-family: var(--arabic); }
+  html[lang="ar"] .hero-title { font-family: var(--arabic); letter-spacing:0 !important; }
+  html[lang="ar"] .section-title { font-family: var(--arabic); letter-spacing:0 !important; }
+  html[lang="ar"] .step-card h3,
+  html[lang="ar"] .feat-card h3,
+  html[lang="ar"] .stat-label,
+  html[lang="ar"] .badge-text,
+  html[lang="ar"] .section-tag { font-family: var(--arabic); letter-spacing:0 !important; }
+  html[lang="ar"] .hero-sub { font-family: var(--arabic); letter-spacing:0 !important; }
+  html[lang="ar"] .btn-primary,
+  html[lang="ar"] .btn-ghost,
+  html[lang="ar"] .btn-nav,
+  html[lang="ar"] .btn-submit,
+  html[lang="ar"] .nav-links a { font-family: var(--arabic); letter-spacing:0 !important; text-transform:none !important; }
+  html[lang="ar"] .form-label { font-family: var(--arabic); letter-spacing:0 !important; text-transform:none !important; }
+  html[lang="ar"] .form-input,
+  html[lang="ar"] .form-select,
+  html[lang="ar"] .form-textarea { font-family: var(--arabic); text-align:right; }
+  html[lang="ar"] .wa-hint { font-family: var(--arabic); letter-spacing:0; }
+  html[lang="ar"] .logo-text { letter-spacing:1px; }
+  html[lang="ar"] .step-num { font-family: var(--arabic); }
+
+  /* RTL adjustments */
+  html[dir="rtl"] .form-select {
+    background-position: left 14px center;
+    padding-right: 16px;
+    padding-left: 42px;
+  }
+  html[dir="rtl"] .hero-title { line-height: 1.1; }
+
+  /* ── GRID BG ── */
+  .grid-bg{position:fixed;inset:0;z-index:0;pointer-events:none}
+  .grid-bg::before{content:'';position:absolute;inset:0;
+    background-image:linear-gradient(rgba(59,130,246,.07) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(59,130,246,.07) 1px,transparent 1px);
+    background-size:55px 55px}
+  .grid-bg::after{content:'';position:absolute;inset:0;
+    background:radial-gradient(ellipse 80% 55% at 50% 0%,rgba(59,130,246,.13) 0%,transparent 70%)}
+  .orb{position:absolute;border-radius:50%;pointer-events:none}
+  .orb1{width:450px;height:450px;top:15%;left:8%;
+    background:radial-gradient(circle,rgba(168,85,247,.09) 0%,transparent 70%);
+    animation:orbFloat 7s ease-in-out infinite}
+  .orb2{width:320px;height:320px;bottom:18%;right:6%;
+    background:radial-gradient(circle,rgba(6,182,212,.08) 0%,transparent 70%);
+    animation:orbFloat 10s ease-in-out infinite reverse}
+
+  @keyframes orbFloat{0%,100%{transform:scale(1) translateY(0)} 50%{transform:scale(1.14) translateY(-18px)}}
+  @keyframes slideUp{from{opacity:0;transform:translateY(36px)} to{opacity:1;transform:translateY(0)}}
+  @keyframes fadeIn{from{opacity:0} to{opacity:1}}
+  @keyframes blink{0%,100%{opacity:1} 50%{opacity:0}}
+  @keyframes shimmer{0%{background-position:0% 50%} 100%{background-position:200% 50%}}
+  @keyframes glowPulse{0%,100%{box-shadow:0 0 22px rgba(59,130,246,.45)} 50%{box-shadow:0 0 50px rgba(59,130,246,.85),0 0 80px rgba(168,85,247,.3)}}
+
+  .page{position:relative;z-index:1}
+
+  /* ── NAVBAR ── */
+  nav{position:fixed;top:0;left:0;right:0;z-index:200;padding:0 5vw;
+    transition:background .3s,border-color .3s;border-bottom:1px solid transparent}
+  nav.scrolled{background:rgba(3,7,18,.92);backdrop-filter:blur(18px);border-color:rgba(59,130,246,.15)}
+  .nav-inner{max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;height:68px}
+  .logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+  .logo i{font-size:22px;color:var(--blue);filter:drop-shadow(0 0 8px rgba(59,130,246,.9));animation:orbFloat 3s ease-in-out infinite}
+  .logo-text{font-family:var(--mono);font-weight:700;font-size:17px;letter-spacing:1.5px;
+    background:linear-gradient(90deg,var(--blue),var(--purple));
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent}
+  .nav-links{display:flex;align-items:center;gap:24px}
+  .nav-links a{color:rgba(203,213,225,.65);text-decoration:none;font-size:12px;
+    letter-spacing:2.5px;text-transform:uppercase;transition:color .2s}
+  .nav-links a:hover{color:var(--blue)}
+  .btn-nav{background:linear-gradient(135deg,var(--blue),var(--purple));
+    border:none;border-radius:7px;padding:9px 22px;color:#fff;
+    font-family:var(--mono);font-size:11px;letter-spacing:2px;
+    cursor:pointer;text-transform:uppercase;font-weight:700;
+    box-shadow:0 0 22px rgba(59,130,246,.4);transition:all .22s}
+  .btn-nav:hover{transform:translateY(-2px);box-shadow:0 0 40px rgba(59,130,246,.7)}
+
+  /* Language toggle */
+  .lang-btn{
+    display:flex;align-items:center;gap:7px;
+    background:rgba(59,130,246,.1);border:1px solid rgba(59,130,246,.3);
+    border-radius:7px;padding:7px 14px;color:var(--blue);
+    font-family:var(--mono);font-size:11px;letter-spacing:2px;
+    cursor:pointer;transition:all .22s;text-transform:uppercase;font-weight:700;
+  }
+  .lang-btn:hover{background:rgba(59,130,246,.2);border-color:rgba(59,130,246,.6)}
+  .lang-btn i{font-size:13px}
+
+  /* Hamburger */
+  .hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:4px}
+  .hamburger span{display:block;width:24px;height:2px;background:var(--blue);transition:all .3s}
+  .hamburger.open span:nth-child(1){transform:rotate(45deg) translate(5px,5px)}
+  .hamburger.open span:nth-child(2){opacity:0}
+  .hamburger.open span:nth-child(3){transform:rotate(-45deg) translate(5px,-5px)}
+  .mobile-menu{display:none;flex-direction:column;gap:16px;
+    position:fixed;top:68px;left:0;right:0;z-index:199;
+    background:rgba(3,7,18,.97);backdrop-filter:blur(20px);
+    padding:28px 5vw;border-bottom:1px solid rgba(59,130,246,.15)}
+  .mobile-menu.open{display:flex}
+  .mobile-menu a{color:rgba(203,213,225,.75);text-decoration:none;
+    font-size:13px;letter-spacing:2px;text-transform:uppercase;
+    padding:8px 0;border-bottom:1px solid rgba(59,130,246,.08)}
+  .mobile-menu .btn-nav,.mobile-menu .lang-btn{width:100%;text-align:center;margin-top:4px;justify-content:center}
+
+  /* ── HERO ── */
+  #hero{min-height:100vh;display:flex;align-items:center;justify-content:center;
+    flex-direction:column;text-align:center;padding:130px 5vw 90px}
+  .hero-badge{display:inline-flex;align-items:center;gap:9px;
+    background:rgba(59,130,246,.1);border:1px solid rgba(59,130,246,.3);
+    border-radius:100px;padding:6px 18px;margin-bottom:34px;animation:fadeIn .8s ease forwards}
+  .badge-dot{width:8px;height:8px;border-radius:50%;background:var(--blue);box-shadow:0 0 8px var(--blue)}
+  .badge-text{color:var(--blue);font-size:11px;letter-spacing:3px;text-transform:uppercase}
+  .hero-title{font-family:var(--sans);font-size:clamp(52px,10vw,108px);
+    font-weight:700;line-height:.95;letter-spacing:-2px;animation:slideUp .8s ease .2s both}
+  .hero-title .line1,.hero-title .line3{color:var(--text);display:block}
+  .hero-title .line2{display:block;
+    background:linear-gradient(90deg,var(--blue),var(--purple),var(--cyan),var(--blue));
+    background-size:300% 100%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;
+    animation:slideUp .8s ease .3s both,shimmer 4s linear infinite}
+  .hero-sub{font-family:var(--mono);font-size:clamp(13px,2.2vw,18px);
+    color:rgba(148,163,184,.85);margin-top:28px;animation:slideUp .8s ease .5s both;min-height:1.6em}
+  .cursor{color:var(--blue);animation:blink 1s step-end infinite}
+  .hero-btns{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;
+    margin-top:48px;animation:slideUp .8s ease .7s both}
+  .btn-primary{display:inline-flex;align-items:center;gap:10px;
+    background:linear-gradient(135deg,var(--blue),var(--purple));
+    border:none;border-radius:9px;padding:16px 38px;color:#fff;
+    font-family:var(--mono);font-size:13px;letter-spacing:2px;
+    cursor:pointer;text-transform:uppercase;font-weight:700;
+    box-shadow:0 0 30px rgba(59,130,246,.5);transition:all .25s;text-decoration:none;
+    animation:glowPulse 3s ease-in-out infinite}
+  .btn-primary:hover{transform:translateY(-3px) scale(1.02);box-shadow:0 0 55px rgba(59,130,246,.75)}
+  .btn-ghost{display:inline-flex;align-items:center;gap:8px;
+    background:transparent;border:1px solid rgba(59,130,246,.4);
+    border-radius:9px;padding:16px 32px;color:rgba(148,163,184,.85);
+    font-family:var(--mono);font-size:12px;letter-spacing:2px;
+    cursor:pointer;text-transform:uppercase;transition:all .25s;text-decoration:none}
+  .btn-ghost:hover{border-color:var(--blue);color:var(--blue)}
+  .hero-stats{display:flex;gap:clamp(28px,6vw,72px);margin-top:84px;
+    animation:slideUp .8s ease .9s both;flex-wrap:wrap;justify-content:center}
+  .stat-num{font-family:var(--sans);font-size:clamp(32px,5vw,52px);font-weight:700;
+    background:linear-gradient(135deg,var(--blue),var(--purple));
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent}
+  .stat-label{color:var(--muted);font-size:10px;letter-spacing:2.5px;text-transform:uppercase;margin-top:3px}
+
+  /* ── DIVIDER ── */
+  .divider{max-width:1100px;margin:0 auto;height:1px;
+    background:linear-gradient(90deg,transparent,rgba(59,130,246,.4),rgba(168,85,247,.4),transparent)}
+
+  /* ── SECTIONS ── */
+  section{padding:90px 5vw;position:relative}
+  .section-tag{font-size:10px;color:var(--blue);letter-spacing:4px;text-transform:uppercase}
+  .section-title{font-family:var(--sans);font-size:clamp(30px,5vw,52px);
+    font-weight:700;color:var(--text);margin-top:10px;letter-spacing:-1px}
+  .section-head{text-align:center;margin-bottom:68px}
+  .inner{max-width:1100px;margin:0 auto}
+
+  /* ── STEPS ── */
+  .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px}
+  .step-card{background:rgba(15,23,42,.85);border:1px solid rgba(59,130,246,.15);
+    border-radius:18px;padding:40px 32px;position:relative;overflow:hidden;
+    transition:all .3s;backdrop-filter:blur(8px)}
+  .step-card:hover{border-color:rgba(59,130,246,.55);
+    box-shadow:0 0 44px rgba(59,130,246,.15);transform:translateY(-7px)}
+  .step-num{position:absolute;top:14px;right:22px;font-family:var(--sans);
+    font-size:80px;font-weight:700;color:rgba(59,130,246,.07);line-height:1;pointer-events:none}
+  html[dir="rtl"] .step-num{right:auto;left:22px}
+  .step-icon{width:56px;height:56px;border-radius:14px;padding:14px;
+    margin-bottom:22px;display:flex;align-items:center;justify-content:center}
+  .step-icon i{font-size:24px}
+  .step-card h3{font-family:var(--sans);font-size:21px;font-weight:700;color:var(--text);margin-bottom:10px}
+  .step-card p{color:var(--muted);font-size:13px;line-height:1.75}
+
+  /* ── FEATURES ── */
+  .feat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px}
+  .feat-card{background:linear-gradient(135deg,rgba(15,23,42,.92),rgba(15,23,42,.6));
+    border:1px solid rgba(59,130,246,.12);border-radius:18px;padding:36px 32px;
+    position:relative;overflow:hidden;transition:all .3s;backdrop-filter:blur(8px)}
+  .feat-card:hover{transform:translateY(-5px)}
+  .feat-card::after{content:'';position:absolute;bottom:-24px;right:-24px;
+    width:110px;height:110px;border-radius:50%;pointer-events:none}
+  html[dir="rtl"] .feat-card::after{right:auto;left:-24px}
+  .feat-icon{width:52px;height:52px;border-radius:12px;padding:13px;
+    margin-bottom:18px;display:flex;align-items:center;justify-content:center}
+  .feat-icon i{font-size:22px}
+  .feat-card h3{font-family:var(--sans);font-size:20px;font-weight:700;color:var(--text);margin-bottom:10px}
+  .feat-card p{color:var(--muted);font-size:13px;line-height:1.8}
+
+  /* Accent colors */
+  .acc-blue .step-icon,.acc-blue .feat-icon{background:rgba(59,130,246,.13);color:var(--blue);box-shadow:0 0 18px rgba(59,130,246,.2)}
+  .acc-blue:hover{border-color:rgba(59,130,246,.55)!important;box-shadow:0 0 40px rgba(59,130,246,.12)!important}
+  .acc-blue::after{background:rgba(59,130,246,.06)}
+  .acc-purple .step-icon,.acc-purple .feat-icon{background:rgba(168,85,247,.13);color:var(--purple);box-shadow:0 0 18px rgba(168,85,247,.2)}
+  .acc-purple:hover{border-color:rgba(168,85,247,.55)!important;box-shadow:0 0 40px rgba(168,85,247,.12)!important}
+  .acc-purple .step-num{color:rgba(168,85,247,.08)}
+  .acc-purple::after{background:rgba(168,85,247,.06)}
+  .acc-cyan .step-icon,.acc-cyan .feat-icon{background:rgba(6,182,212,.13);color:var(--cyan);box-shadow:0 0 18px rgba(6,182,212,.2)}
+  .acc-cyan:hover{border-color:rgba(6,182,212,.55)!important;box-shadow:0 0 40px rgba(6,182,212,.12)!important}
+  .acc-cyan .step-num{color:rgba(6,182,212,.08)}
+  .acc-cyan::after{background:rgba(6,182,212,.06)}
+
+  /* ── FORM ── */
+  #contact{padding-bottom:120px}
+  #contact .section-tag{color:var(--cyan)}
+  #contact .inner{max-width:680px}
+  .form-box{background:rgba(15,23,42,.88);border:1px solid rgba(59,130,246,.18);
+    border-radius:22px;padding:clamp(28px,5vw,54px);
+    backdrop-filter:blur(18px);box-shadow:0 0 60px rgba(59,130,246,.05)}
+  .form-row{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px}
+  .form-group{margin-bottom:18px}
+  .form-label{display:block;font-size:10px;color:var(--blue);
+    letter-spacing:3px;text-transform:uppercase;margin-bottom:8px}
+  .form-input,.form-select,.form-textarea{width:100%;background:rgba(3,7,18,.7);
+    border:1px solid rgba(59,130,246,.2);border-radius:9px;padding:13px 16px;
+    color:var(--text);font-family:var(--mono);font-size:13px;outline:none;transition:all .22s}
+  .form-input::placeholder,.form-textarea::placeholder{color:rgba(100,116,139,.6)}
+  .form-input:focus,.form-select:focus,.form-textarea:focus{border-color:var(--blue);box-shadow:0 0 18px rgba(59,130,246,.22)}
+  .form-select{appearance:none;-webkit-appearance:none;cursor:pointer;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%233b82f6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:right 14px center;padding-right:42px}
+  .form-select option{background:#0f172a;color:var(--text)}
+  .form-textarea{resize:vertical;min-height:130px;line-height:1.7}
+  .btn-submit{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;
+    background:linear-gradient(135deg,var(--blue),var(--purple));
+    border:none;border-radius:10px;padding:17px;color:#fff;
+    font-family:var(--mono);font-size:13px;letter-spacing:2.5px;
+    cursor:pointer;text-transform:uppercase;font-weight:700;
+    box-shadow:0 0 30px rgba(59,130,246,.4);transition:all .25s;margin-top:12px}
+  .btn-submit:hover{transform:translateY(-2px);box-shadow:0 0 55px rgba(59,130,246,.7)}
+  .wa-hint{display:flex;align-items:center;gap:8px;justify-content:center;
+    margin-top:16px;color:rgba(100,116,139,.7);font-size:11px;letter-spacing:1px}
+  .wa-hint i{color:#25d366;font-size:14px}
+  .success-box{display:none;flex-direction:column;align-items:center;text-align:center;padding:56px 32px}
+  .success-box.show{display:flex}
+  .success-icon{font-size:52px;color:var(--blue);margin-bottom:20px;filter:drop-shadow(0 0 14px rgba(59,130,246,.8))}
+  .success-box h3{font-family:var(--sans);font-size:26px;font-weight:700;color:var(--text);margin-bottom:12px}
+  .success-box p{color:var(--muted);font-size:13px;line-height:1.8;max-width:340px}
+  .form-inner{display:block}
+  .form-inner.hide{display:none}
+
+  /* ── FOOTER ── */
+  footer{border-top:1px solid rgba(59,130,246,.1);padding:34px 5vw;text-align:center}
+  .footer-logo{display:inline-flex;align-items:center;gap:9px;margin-bottom:10px;text-decoration:none}
+  .footer-logo i{color:var(--blue);font-size:18px}
+  .footer-logo span{font-family:var(--mono);font-weight:700;font-size:14px;letter-spacing:2px;
+    background:linear-gradient(90deg,var(--blue),var(--purple));
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent}
+  footer p{color:rgba(71,85,105,1);font-size:11px;letter-spacing:1px}
+
+  /* ── RESPONSIVE ── */
+  @media(max-width:768px){
+    .nav-links{display:none}
+    .hamburger{display:flex}
+    .form-row{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<div class="grid-bg">
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+</div>
+
+<div class="page">
+
+<!-- NAVBAR -->
+<nav id="navbar">
+  <div class="nav-inner">
+    <a href="#hero" class="logo">
+      <i class="fas fa-bolt"></i>
+      <span class="logo-text">THE FLASH CODER</span>
+    </a>
+    <div class="nav-links">
+      <a href="#process"  data-en="Process"  data-ar="الخطوات">Process</a>
+      <a href="#features" data-en="Services" data-ar="خدماتي">Services</a>
+      <a href="#contact"  data-en="Contact"  data-ar="تواصل">Contact</a>
+      <button class="lang-btn" onclick="toggleLang()" id="langBtn">
+        <i class="fas fa-globe"></i> <span id="langLabel">عربي</span>
+      </button>
+      <button class="btn-nav" onclick="scrollToForm()" data-en="Submit Request" data-ar="أرسل طلبك">Submit Request</button>
+    </div>
+    <div class="hamburger" id="hamburger" onclick="toggleMenu()">
+      <span></span><span></span><span></span>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile menu -->
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#process"  onclick="closeMenu()" data-en="Process"  data-ar="الخطوات">Process</a>
+  <a href="#features" onclick="closeMenu()" data-en="Services" data-ar="خدماتي">Services</a>
+  <a href="#contact"  onclick="closeMenu()" data-en="Contact"  data-ar="تواصل">Contact</a>
+  <button class="lang-btn" onclick="toggleLang();closeMenu()" style="justify-content:center">
+    <i class="fas fa-globe"></i> <span class="mob-lang">عربي</span>
+  </button>
+  <button class="btn-nav" onclick="scrollToForm();closeMenu()" data-en="Submit Request" data-ar="أرسل طلبك">Submit Request</button>
+</div>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-badge">
+    <div class="badge-dot"></div>
+    <span class="badge-text" data-en="Available for Projects" data-ar="متاح للمشاريع">Available for Projects</span>
+  </div>
+  <h1 class="hero-title">
+    <span class="line1">THE</span>
+    <span class="line2">FLASH</span>
+    <span class="line3">CODER</span>
+  </h1>
+  <p class="hero-sub" id="typewriter"><span class="cursor">_</span></p>
+  <div class="hero-btns">
+    <button class="btn-primary" onclick="scrollToForm()" data-en="Submit a Request" data-ar="أرسل طلبك الآن">
+      <i class="fas fa-bolt"></i>
+      <span data-en="Submit a Request" data-ar="أرسل طلبك الآن">Submit a Request</span>
+      <i class="fas fa-arrow-right" id="heroArrow"></i>
+    </button>
+    <a href="#process" class="btn-ghost">
+      <span data-en="How It Works" data-ar="كيف يعمل">How It Works</span>
+      <i class="fas fa-chevron-down"></i>
+    </a>
+  </div>
+  <div class="hero-stats">
+    <div style="text-align:center">
+      <div class="stat-num">48h</div>
+      <div class="stat-label" data-en="Avg. Turnaround" data-ar="متوسط التسليم">Avg. Turnaround</div>
+    </div>
+    <div style="text-align:center">
+      <div class="stat-num">100%</div>
+      <div class="stat-label" data-en="Clean Code" data-ar="كود نظيف">Clean Code</div>
+    </div>
+    <div style="text-align:center">
+      <div class="stat-num">24/7</div>
+      <div class="stat-label" data-en="Support" data-ar="دعم مستمر">Support</div>
+    </div>
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section id="process">
+  <div class="inner">
+    <div class="section-head">
+      <div class="section-tag" data-en="// HOW IT WORKS" data-ar="// كيف يعمل">// HOW IT WORKS</div>
+      <h2 class="section-title" data-en="Three Steps to Launch" data-ar="ثلاث خطوات للإطلاق">Three Steps to Launch</h2>
+    </div>
+    <div class="steps">
+      <div class="step-card acc-blue">
+        <div class="step-num">01</div>
+        <div class="step-icon"><i class="fas fa-file-circle-plus"></i></div>
+        <h3 data-en="Submit Request" data-ar="أرسل الطلب">Submit Request</h3>
+        <p data-en="Describe your project requirements clearly and precisely. The more detail, the better the result."
+           data-ar="اوصف احتياجات مشروعك بوضوح ودقة. كلما كانت التفاصيل أكثر، كانت النتيجة أفضل.">
+          Describe your project requirements clearly and precisely. The more detail, the better the result.</p>
+      </div>
+      <div class="step-card acc-purple">
+        <div class="step-num">02</div>
+        <div class="step-icon"><i class="fas fa-microchip"></i></div>
+        <h3 data-en="Development" data-ar="التطوير">Development</h3>
+        <p data-en="I architect and build your solution with clean, scalable, production-ready code."
+           data-ar="أقوم ببناء حلك بكود نظيف وقابل للتوسع وجاهز للإنتاج.">
+          I architect and build your solution with clean, scalable, production-ready code.</p>
+      </div>
+      <div class="step-card acc-cyan">
+        <div class="step-num">03</div>
+        <div class="step-icon"><i class="fas fa-bolt"></i></div>
+        <h3 data-en="Fast Delivery" data-ar="تسليم سريع">Fast Delivery</h3>
+        <p data-en="Receive your documented source code, ready to deploy — delivered at lightning speed."
+           data-ar="استلم الكود الموثق الجاهز للنشر — يُسلَّم بسرعة البرق.">
+          Receive your documented source code, ready to deploy — delivered at lightning speed.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features">
+  <div style="max-width:1100px;margin:0 auto 60px"><div class="divider"></div></div>
+  <div class="inner">
+    <div class="section-head">
+      <div class="section-tag" style="color:var(--purple)" data-en="// WHAT YOU GET" data-ar="// ماذا ستحصل">// WHAT YOU GET</div>
+      <h2 class="section-title" data-en="Built for Performance" data-ar="مبني للأداء العالي">Built for Performance</h2>
+    </div>
+    <div class="feat-grid">
+      <div class="feat-card acc-blue">
+        <div class="feat-icon"><i class="fas fa-code"></i></div>
+        <h3 data-en="Clean Code" data-ar="كود نظيف">Clean Code</h3>
+        <p data-en="Every line follows best practices. Readable, maintainable, and scalable architecture built to last."
+           data-ar="كل سطر يتبع أفضل الممارسات. معمارية قابلة للقراءة والصيانة والتوسع تدوم طويلاً.">
+          Every line follows best practices. Readable, maintainable, and scalable architecture built to last.</p>
+      </div>
+      <div class="feat-card acc-purple">
+        <div class="feat-icon"><i class="fas fa-stopwatch"></i></div>
+        <h3 data-en="Fast Turnaround" data-ar="تسليم سريع">Fast Turnaround</h3>
+        <p data-en="Speed is the core promise. Projects delivered at lightning pace without compromising quality."
+           data-ar="السرعة هي الوعد الأساسي. مشاريع تُسلَّم بسرعة البرق دون التنازل عن الجودة.">
+          Speed is the core promise. Projects delivered at lightning pace without compromising quality.</p>
+      </div>
+      <div class="feat-card acc-cyan">
+        <div class="feat-icon"><i class="fas fa-life-ring"></i></div>
+        <h3 data-en="Ongoing Support" data-ar="دعم مستمر">Ongoing Support</h3>
+        <p data-en="Post-delivery support included. Bug fixes, adjustments, and guidance whenever you need it."
+           data-ar="دعم ما بعد التسليم متضمن. إصلاح أخطاء وتعديلات وإرشادات متى احتجت.">
+          Post-delivery support included. Bug fixes, adjustments, and guidance whenever you need it.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FORM -->
+<section id="contact">
+  <div style="max-width:1100px;margin:0 auto 60px"><div class="divider"></div></div>
+  <div class="inner">
+    <div class="section-head">
+      <div class="section-tag" data-en="// SUBMIT REQUEST" data-ar="// أرسل طلبك">// SUBMIT REQUEST</div>
+      <h2 class="section-title" data-en="Start Your Project" data-ar="ابدأ مشروعك">Start Your Project</h2>
+      <p style="color:var(--muted);font-size:13px;margin-top:12px"
+         data-en="Describe what you need — your request goes straight to WhatsApp."
+         data-ar="اوصف ما تحتاجه — سيصل طلبك مباشرة على واتساب.">
+        Describe what you need — your request goes straight to WhatsApp.</p>
+    </div>
+
+    <div class="form-box">
+      <div class="form-inner" id="formInner">
+        <div class="form-row">
+          <div class="form-group" style="margin-bottom:0">
+            <label class="form-label" data-en="Name" data-ar="الاسم">Name</label>
+            <input class="form-input" id="f-name" type="text"
+              data-placeholder-en="Your Name" data-placeholder-ar="اسمك"
+              placeholder="Your Name"/>
+          </div>
+          <div class="form-group" style="margin-bottom:0">
+            <label class="form-label" data-en="Email" data-ar="البريد الإلكتروني">Email</label>
+            <input class="form-input" id="f-email" type="email"
+              data-placeholder-en="you@example.com" data-placeholder-ar="you@example.com"
+              placeholder="you@example.com"/>
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-top:18px">
+          <label class="form-label" data-en="Project Type" data-ar="نوع المشروع">Project Type</label>
+          <select class="form-select" id="f-type">
+            <option value="" disabled selected
+              data-en="Select Project Type" data-ar="اختر نوع المشروع">Select Project Type</option>
+            <option data-en="Web Application"       data-ar="تطبيق ويب">Web Application</option>
+            <option data-en="Mobile App"            data-ar="تطبيق موبايل">Mobile App</option>
+            <option data-en="API / Backend"         data-ar="API / باك إند">API / Backend</option>
+            <option data-en="Landing Page"          data-ar="صفحة هبوط">Landing Page</option>
+            <option data-en="E-Commerce"            data-ar="متجر إلكتروني">E-Commerce</option>
+            <option data-en="Dashboard / Admin Panel" data-ar="لوحة تحكم">Dashboard / Admin Panel</option>
+            <option data-en="Other"                 data-ar="أخرى">Other</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" data-en="Project Description" data-ar="وصف المشروع">Project Description</label>
+          <textarea class="form-textarea" id="f-desc"
+            data-placeholder-en="Describe your project in detail. The more context, the better the result..."
+            data-placeholder-ar="صف مشروعك بالتفصيل. كلما كان الوصف أوضح، كانت النتيجة أفضل..."
+            placeholder="Describe your project in detail. The more context, the better the result..."></textarea>
+        </div>
+
+        <button class="btn-submit" onclick="sendToWhatsApp()">
+          <i class="fab fa-whatsapp" style="font-size:18px;color:#25d366"></i>
+          <span data-en="Send via WhatsApp" data-ar="أرسل عبر واتساب">Send via WhatsApp</span>
+          <i class="fas fa-paper-plane"></i>
+        </button>
+
+        <div class="wa-hint">
+          <i class="fab fa-whatsapp"></i>
+          <span data-en="Your request will open directly in WhatsApp" data-ar="سيفتح طلبك مباشرة في واتساب">
+            Your request will open directly in WhatsApp</span>
+        </div>
+      </div>
+
+      <!-- SUCCESS -->
+      <div class="success-box" id="successBox">
+        <i class="fas fa-bolt success-icon"></i>
+        <h3 data-en="Request Transmitted!" data-ar="تم إرسال الطلب!">Request Transmitted!</h3>
+        <p data-en="WhatsApp is opening with your request. I'll get back to you as soon as possible."
+           data-ar="واتساب فُتح مع طلبك. سأرد عليك في أقرب وقت ممكن.">
+          WhatsApp is opening with your request. I'll get back to you as soon as possible.</p>
+        <button class="btn-submit" style="max-width:240px;margin-top:24px" onclick="resetForm()">
+          <i class="fas fa-rotate-left"></i>
+          <span data-en="New Request" data-ar="طلب جديد">New Request</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <a href="#hero" class="footer-logo">
+    <i class="fas fa-bolt"></i>
+    <span>THE FLASH CODER</span>
+  </a>
+  <p>&copy; <span id="year"></span> The Flash Coder.
+    <span data-en="All rights reserved." data-ar="جميع الحقوق محفوظة.">All rights reserved.</span>
+  </p>
+</footer>
+
+</div>
+
+<script>
+// ─── STATE ───────────────────────────────────────
+let currentLang = 'en';
+let typeInterval = null;
+
+// ─── INIT ─────────────────────────────────────────
+document.getElementById('year').textContent = new Date().getFullYear();
+
+window.addEventListener('scroll', () => {
+  document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 40);
+});
+
+// ─── MOBILE MENU ──────────────────────────────────
+function toggleMenu() {
+  document.getElementById('hamburger').classList.toggle('open');
+  document.getElementById('mobileMenu').classList.toggle('open');
+}
+function closeMenu() {
+  document.getElementById('hamburger').classList.remove('open');
+  document.getElementById('mobileMenu').classList.remove('open');
+}
+
+// ─── SCROLL TO FORM ───────────────────────────────
+function scrollToForm() {
+  document.getElementById('contact').scrollIntoView({ behavior: 'smooth' });
+}
+
+// ─── TYPEWRITER ───────────────────────────────────
+const texts = {
+  en: "Your Ideas, Coded at Lightning Speed.",
+  ar: "أفكارك، مُبرمجة بسرعة البرق."
+};
+
+function startTypewriter() {
+  const el = document.getElementById('typewriter');
+  const str = texts[currentLang];
+  let i = 0;
+  el.innerHTML = '<span class="cursor">_</span>';
+  if (typeInterval) clearInterval(typeInterval);
+  typeInterval = setInterval(() => {
+    if (i < str.length) {
+      el.innerHTML = str.slice(0, ++i) + '<span class="cursor">_</span>';
+    } else {
+      clearInterval(typeInterval);
+    }
+  }, currentLang === 'ar' ? 55 : 42);
+}
+setTimeout(startTypewriter, 900);
+
+// ─── LANGUAGE TOGGLE ──────────────────────────────
+function toggleLang() {
+  currentLang = currentLang === 'en' ? 'ar' : 'en';
+  const html = document.getElementById('htmlRoot');
+
+  if (currentLang === 'ar') {
+    html.setAttribute('lang', 'ar');
+    html.setAttribute('dir', 'rtl');
+    document.getElementById('langLabel').textContent = 'English';
+    document.querySelector('.mob-lang') && (document.querySelector('.mob-lang').textContent = 'English');
+  } else {
+    html.setAttribute('lang', 'en');
+    html.setAttribute('dir', 'ltr');
+    document.getElementById('langLabel').textContent = 'عربي';
+    document.querySelector('.mob-lang') && (document.querySelector('.mob-lang').textContent = 'عربي');
+  }
+
+  // Translate all data-en / data-ar elements
+  document.querySelectorAll('[data-en]').forEach(el => {
+    const val = el.getAttribute('data-' + currentLang);
+    if (val) {
+      // Handle buttons with icons (only update text nodes)
+      if (el.tagName === 'BUTTON' || el.tagName === 'A') {
+        // find first text node and update, or update textContent if no children
+        if (el.children.length === 0) {
+          el.textContent = val;
+        }
+        // if it's a span inside button, handled below
+      } else {
+        el.textContent = val;
+      }
+    }
+  });
+
+  // Translate select options
+  document.querySelectorAll('select option[data-en]').forEach(opt => {
+    const val = opt.getAttribute('data-' + currentLang);
+    if (val) opt.textContent = val;
+  });
+
+  // Translate placeholders
+  document.querySelectorAll('[data-placeholder-' + currentLang + ']').forEach(el => {
+    el.placeholder = el.getAttribute('data-placeholder-' + currentLang);
+  });
+
+  // Restart typewriter
+  startTypewriter();
+
+  // Arrow direction
+  const arrow = document.getElementById('heroArrow');
+  if (arrow) arrow.className = currentLang === 'ar' ? 'fas fa-arrow-left' : 'fas fa-arrow-right';
+}
+
+// ─── WHATSAPP ─────────────────────────────────────
+function sendToWhatsApp() {
+  const name  = document.getElementById('f-name').value.trim();
+  const email = document.getElementById('f-email').value.trim();
+  const typeEl = document.getElementById('f-type');
+  const type  = typeEl.value;
+  const desc  = document.getElementById('f-desc').value.trim();
+
+  if (!name || !email || !type || !desc) {
+    ['f-name','f-email','f-type','f-desc'].forEach(id => {
+      const el = document.getElementById(id);
+      if (!el.value.trim()) {
+        el.style.borderColor = '#f87171';
+        el.style.boxShadow   = '0 0 14px rgba(248,113,113,.35)';
+        setTimeout(() => { el.style.borderColor=''; el.style.boxShadow=''; }, 2000);
+      }
+    });
+    return;
+  }
+
+  const phone = '201558179388';
+
+  const msg =
+`السلام عليكم
+عاوز اعمل ${type}
+
+*الاسم:* ${name}
+*الإيميل:* ${email}
+*نوع المشروع:* ${type}
+
+*تفاصيل المشروع:*
+${desc}`;
+
+  window.open('https://wa.me/' + phone + '?text=' + encodeURIComponent(msg), '_blank');
+  document.getElementById('formInner').classList.add('hide');
+  document.getElementById('successBox').classList.add('show');
+}
+
+function resetForm() {
+  document.getElementById('f-name').value  = '';
+  document.getElementById('f-email').value = '';
+  document.getElementById('f-type').value  = '';
+  document.getElementById('f-desc').value  = '';
+  document.getElementById('formInner').classList.remove('hide');
+  document.getElementById('successBox').classList.remove('show');
+}
+</script>
+</body>
+</html>
